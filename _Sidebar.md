@@ -24,13 +24,22 @@
 - [Lazo de estimación](Lazo-de-estimacion)
 - [Arquitectura del CE](Arquitectura-del-CE)
 
+
 ### Desarrollo por bloques
-- [Introducción](Desarrollo-por-bloques)
+
 - [Generación de señales](Generacion-de-senales)
 - [Camino analógico](Camino-analogico)
-- [Calibration ADC](Cal-ADC)
+- **[Calibration ADC](Cal-ADC)**
+  - [Objetivo y alcance](Cal-ADC#objetivo-y-alcance)
+  - [Fundamentos y antecedentes](Cal-ADC#fundamentos-y-antecedentes)
+  - [Alternativas analizadas](Cal-ADC#alternativas-analizadas)
+  - [Decisiones de diseño](Cal-ADC#decisiones-de-diseno)
+  - [Modelo e implementación](Cal-ADC#modelo-e-implementacion)
+  - [Validación y resultados](Cal-ADC#validacion-y-resultados)
+  - [Pendientes y referencias](Cal-ADC#pendientes-y-referencias)
 - [Channel Estimator](Channel-Estimator)
 - [Correlador](Correlador)
+
 
 ### Integración y evaluación
 - [Introducción](Integracion-y-evaluacion)
