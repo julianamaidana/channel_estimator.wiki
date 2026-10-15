@@ -8,16 +8,18 @@ Su objetivo es centralizar la documentación, los fundamentos teóricos, las dec
 
 La documentación general del proyecto se encuentra en la [Wiki FI-AFE_2026](https://github.com/Fundacion-Fulgor/FI-AFE_2026/wiki).
 
+
 ## Índice de documentación
 
 | Sección | Descripción |
 |---|---|
-| [Fundamentos teóricos](Muestreo-tasas-y-paralelismo) | Conceptos de procesamiento digital de señales, sistemas de comunicación y estimación adaptativa. |
-| [Sistema de referencia](Sistema-de-referencia) | Arquitectura FI-DAC, señales, parámetros y alcance del sistema estudiado. |
-| [Modelo y arquitectura](Canal-equivalente-SISO-PTV) | Canal equivalente, Channel Estimator, correlador y Cal ADC. |
-| [Estado del arte](Estado-del-arte) | Análisis de publicaciones, comparación de alternativas y referencias bibliográficas. |
-| [Desarrollo y validación](Modelado-y-simulacion) | Modelos de alto nivel, experimentos, resultados y desarrollo digital. |
-| [Decisiones y pendientes](Decisiones-y-pendientes) | Decisiones arquitectónicas, hipótesis, preguntas abiertas y próximos pasos. |
+| [Fundamentos teóricos](Fundamentos-teoricos) | Conceptos de procesamiento digital de señales, sistemas de comunicación y procesamiento adaptativo. |
+| [Sistema de referencia](Sistema-de-referencia) | Arquitectura FI-DAC, señales, parámetros y características del sistema estudiado. |
+| [Modelo y arquitectura](Modelo-y-arquitectura) | Modelo del canal equivalente y arquitectura general del sistema de estimación. |
+| [Desarrollo por bloques](Desarrollo-por-bloques) | Investigación, alternativas, decisiones de diseño, implementación y validación de cada bloque. |
+| [Integración y evaluación](Integracion-y-evaluacion) | Integración de los modelos, experimentos, resultados y evaluación del sistema completo. |
+| [Seguimiento y referencias](Seguimiento-y-referencias) | Decisiones generales, cuestiones pendientes, planificación y bibliografía. |
+
 
 ## Alcance del trabajo
 
@@ -32,15 +34,22 @@ Se consideran:
 
 La integración con el motor de adaptación del ecualizador se documentará conforme se definan sus interfaces y el alcance correspondiente.
 
+
 ## Organización de la documentación
 
-Las páginas podrán incluir:
+La documentación se organiza por temas y bloques funcionales, reuniendo en cada uno el proceso completo de investigación y desarrollo.
 
-- Explicaciones conceptuales y ejemplos.
-- Definiciones matemáticas y referencias bibliográficas.
-- Diagramas y descripciones arquitectónicas.
-- Análisis de alternativas y decisiones de diseño.
-- Experimentos, resultados y conclusiones.
+Cada bloque podrá incluir:
 
-Se distinguirá entre **información confirmada, hipótesis de trabajo y decisiones pendientes**, para mantener la documentación consistente con el avance de la investigación.
+- **Fundamentos y antecedentes:** conceptos necesarios y publicaciones relacionadas.
+- **Alternativas estudiadas:** propuestas consideradas y comparación de sus características.
+- **Decisiones de diseño:** soluciones seleccionadas y justificación técnica.
+- **Modelado e implementación:** ecuaciones, diagramas, parámetros y arquitectura desarrollada.
+- **Validación y resultados:** pruebas, métricas, gráficos y conclusiones.
+- **Pendientes:** limitaciones, hipótesis y aspectos por resolver.
+
+Los resultados de la integración y las evaluaciones del sistema completo se documentarán por separado.
+
+Se distinguirá entre información confirmada, hipótesis de trabajo y decisiones pendientes.
+
 
