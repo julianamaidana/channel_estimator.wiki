@@ -1,6 +1,3 @@
-
-# Arquitectura FI-DAC
-
 Un **Frequency-Interleaved Digital-to-Analog Converter (FI-DAC)** es una arquitectura que permite generar señales analógicas de gran ancho de banda mediante varios caminos de conversión que procesan diferentes porciones del espectro.
 
 Su principal motivación es superar las limitaciones de un único DAC, tanto en su **tasa de conversión** como en el **ancho de banda analógico** que puede reproducir con suficiente precisión.
