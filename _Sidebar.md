@@ -8,7 +8,7 @@
 ### Sistema de referencia
 - [Arquitectura FI-DAC](Arquitectura-FI-DAC)
 - [Sistema reducido](Sistema-reducido)
-- [Señales y parámetros](Senales-y-parametros)
+- [Señales e interfaces](Senales-e-interfaces)
 
 ### Modelo y arquitectura
 - [Canal equivalente SISO PTV](Canal-equivalente-SISO-PTV)
