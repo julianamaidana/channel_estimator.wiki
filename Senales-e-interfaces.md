@@ -36,7 +36,19 @@ Es importante distinguir que **$r[n]$ es una representación matemática de la s
 
 ### Señal observada
 
-<img width="1266" height="541" alt="image" src="https://github.com/user-attachments/assets/9a777d02-bfe3-4f71-b8ca-9ffe557d1d0b" />
+El Cal ADC obtiene observaciones de la señal analógica en determinados instantes de tiempo.
+
+De forma simplificada:
+
+```math
+y_{\mathrm{cal}}[m] = Q\left\{r_{\mathrm{obs}}(t_m)\right\}
+```
+
+donde:
+
+- $t_m$ es el instante de adquisición de la observación $m$.
+- $r_{\mathrm{obs}}(t)$ es la señal analógica presente en la entrada del Cal ADC.
+- $Q\{\cdot\}$ representa la cuantización.
 
 Esta expresión considera un ADC ideal salvo por la cuantización. En el modelo completo podrán incorporarse efectos como ruido, jitter, offset, ganancia y ancho de banda limitado.
 
@@ -60,9 +72,11 @@ Podemos definir:
 
 La relación entre $m$ y $n_m$ dependerá del esquema de muestreo, los retardos del sistema y el mecanismo de sincronización.
 
+Si los instantes de observación no coinciden exactamente con la grilla de referencia, será necesario considerar esa diferencia en el modelo.
+
 Además, el estimador necesita acceder a un conjunto de muestras de referencia alineadas con cada observación para calcular la salida estimada.
 
-Esta información permitirá identificar qué fase del canal corresponde a cada muestra y qué coeficientes deben actualizarse.
+Esta información permitirá identificar qué fase del canal corresponde a cada observación y qué coeficientes deben actualizarse.
 
 La determinación de la alineación temporal se desarrolla en [Correlador](Correlador).
 
@@ -81,6 +95,5 @@ Las principales relaciones de información para el desarrollo del estimador son:
 Esta tabla describe las **relaciones funcionales**, no las interfaces RTL definitivas.
 
 Los formatos de datos, las señales de control, las memorias y los mecanismos de transferencia deberán definirse durante el diseño de la arquitectura digital.
-
 
 
