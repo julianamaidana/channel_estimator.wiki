@@ -36,21 +36,7 @@ Es importante distinguir que **$r[n]$ es una representación matemática de la s
 
 ### Señal observada
 
-El Cal ADC obtiene observaciones de la señal analógica en determinados instantes de tiempo.
-
-De forma simplificada:
-
-$$
-y_{\mathrm{cal}}[m]
-=
-Q\left\{r_{\mathrm{obs}}(t_m)\right\}
-$$
-
-donde:
-
-- $t_m$ es el instante de adquisición de la observación $m$.
-- $r_{\mathrm{obs}}(t)$ es la señal analógica presente en la entrada del Cal ADC.
-- $Q\{\cdot\}$ representa la cuantización.
+<img width="1266" height="541" alt="image" src="https://github.com/user-attachments/assets/9a777d02-bfe3-4f71-b8ca-9ffe557d1d0b" />
 
 Esta expresión considera un ADC ideal salvo por la cuantización. En el modelo completo podrán incorporarse efectos como ruido, jitter, offset, ganancia y ancho de banda limitado.
 
@@ -96,23 +82,5 @@ Esta tabla describe las **relaciones funcionales**, no las interfaces RTL defini
 
 Los formatos de datos, las señales de control, las memorias y los mecanismos de transferencia deberán definirse durante el diseño de la arquitectura digital.
 
-## 5. Aspectos pendientes de definición
 
-Para avanzar hacia la implementación es necesario precisar:
 
-- La correspondencia entre la referencia secuencial $x[n]$ y los datos paralelos disponibles a la salida del EQ.
-- Los bloques físicos incluidos en el canal equivalente y en el camino de observación.
-- La información de temporización disponible para asociar cada muestra del Cal ADC con la referencia.
-- El mecanismo de selección de fase y acceso al historial de muestras.
-- El formato y la frecuencia de actualización de la información entregada por el CE al Adaptation Engine.
-
-Estas definiciones permitirán establecer las interfaces del estimador sin introducir suposiciones sobre señales o mecanismos de hardware que todavía no estén especificados.
-
-## Ver también
-
-- [Arquitectura FI-DAC](Arquitectura-FI-DAC)
-- [Sistema reducido](Sistema-reducido)
-- [Canal equivalente SISO PTV](Canal-equivalente-SISO-PTV)
-- [Calibration ADC](Cal-ADC)
-- [Correlador](Correlador)
-- [Arquitectura del CE](Arquitectura-del-CE)
