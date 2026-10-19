@@ -1,23 +1,18 @@
 
+El FI-DAC utiliza múltiples caminos analógicos que pueden presentar diferencias de ganancia, fase, retardo y respuesta en frecuencia.
 
-El FI-DAC utiliza múltiples caminos analógicos para reconstruir la señal de salida. Estos caminos contienen componentes como DACs, mezcladores, filtros, amplificadores e interconexiones.
+Estas no idealidades modifican la señal reconstruida y pueden variar entre dispositivos o con las condiciones de operación, como tensión y temperatura.
 
-Idealmente, todos deberían presentar el comportamiento esperado. Sin embargo, los componentes reales introducen diferencias que pueden afectar la reconstrucción de la señal.
+Para estudiar su efecto conjunto se utiliza un **modelo de canal equivalente**, que representa matemáticamente la relación entre una señal de entrada y una señal de salida, sin necesidad de describir individualmente todos los componentes físicos.
 
-Entre las principales no idealidades encontramos:
+El modelo debe permitir reproducir las características del comportamiento analógico que resultan relevantes para la estimación y posterior compensación.
 
-| No idealidad | Descripción |
-|---|---|
-| Ganancia | Diferencias en la amplificación o atenuación de la señal. |
-| Fase | Diferencias en el desplazamiento de fase de las componentes espectrales. |
-| Retardo y skew temporal |El retardo representa el tiempo de propagación de una señal. El skew es la diferencia de retardo entre caminos, que puede provocar desalineaciones temporales. |
-| Respuesta en frecuencia | Diferencias en la ganancia y fase aplicadas a distintas frecuencias. |
+En nuestro sistema se adopta una representación **SISO periódicamente variante en el tiempo (PTV)**, cuya respuesta depende de la fase del entrelazado.
 
-Estas características pueden depender de las tolerancias de fabricación y variar con las condiciones de operación, como tensión y temperatura.
+El objetivo del Channel Estimator es identificar esas respuestas a partir de una referencia digital conocida y observaciones del camino analógico.
 
-El **canal equivalente** permite representar matemáticamente el efecto combinado de los caminos analógicos, sin necesidad de modelar individualmente todos sus componentes.
+El funcionamiento físico de los distintos caminos y el origen de sus no idealidades se introducen en [Arquitectura FI-DAC](Arquitectura-FI-DAC).
 
-El objetivo es disponer de una relación entre una señal digital de referencia conocida y la respuesta equivalente del sistema.
 
 ## 2. Representación SISO
 
@@ -208,6 +203,14 @@ En particular:
 El mismo comportamiento puede calcularse mediante un único motor FIR que seleccione los coeficientes correspondientes a cada fase.
 
 Esta distinción será importante al estudiar la arquitectura de hardware del estimador.
+
+El selector de fase del modelo PTV no debe confundirse con el *multiplexer* del FI-DAC.
+
+El combinador analógico reúne simultáneamente las contribuciones de las bandas de frecuencia. En cambio, el selector del modelo identifica qué respuesta FIR corresponde a cada posición temporal de la secuencia equivalente.
+
+Los 16 FIR representan respuestas posibles del canal, no componentes físicos adicionales. Por lo tanto, el modelo no requiere necesariamente implementar 16 filtros independientes.
+
+El funcionamiento de los caminos físicos se explica en [Arquitectura FI-DAC](Arquitectura-FI-DAC).
 
 ## 7. Alcance y limitaciones del modelo
 
