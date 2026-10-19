@@ -1,84 +1,53 @@
-Un **Frequency-Interleaved Digital-to-Analog Converter (FI-DAC)** es una arquitectura que permite generar señales analógicas de gran ancho de banda mediante varios caminos de conversión que procesan diferentes porciones del espectro.
+
+
+Un **Frequency-Interleaved Digital-to-Analog Converter (FI-DAC)** es una arquitectura que permite generar señales analógicas de gran ancho de banda mediante múltiples caminos de conversión que procesan distintas porciones del espectro.
 
 Su principal motivación es superar las limitaciones de un único DAC, tanto en su **tasa de conversión** como en el **ancho de banda analógico** que puede reproducir con suficiente precisión.
 
-Para abordar estas limitaciones se utilizan dos técnicas complementarias:
+Para ello, el sistema de referencia combina dos técnicas:
 
-- **Entrelazado en frecuencia (Frequency Interleaving):** distribuye el espectro entre varios caminos de conversión.
-- **Entrelazado temporal (Time Interleaving):** distribuye los instantes de conversión entre varios sub-DACs.
+- **Entrelazado temporal (Time Interleaving):** distribuye las muestras entre varios sub-DACs, permitiendo alcanzar una mayor tasa de conversión equivalente.
+- **Entrelazado en frecuencia (Frequency Interleaving):** distribuye el espectro entre distintos caminos analógicos, que posteriormente se combinan para reconstruir la señal completa.
 
-Ambas técnicas permiten aumentar las prestaciones equivalentes del sistema sin exigir que cada conversor individual trabaje a la tasa y con el ancho de banda totales.
+Estas técnicas resuelven limitaciones diferentes y pueden utilizarse conjuntamente.
 
-## 2. Entrelazado en frecuencia (Frequency Interleaving)
+## 2. De las muestras digitales a una señal analógica
 
-El entrelazado en frecuencia consiste en dividir el contenido espectral de una señal en diferentes bandas, procesarlas mediante caminos independientes y combinarlas posteriormente en el dominio analógico.
+Antes de estudiar los entrelazados, es importante comprender qué hace un DAC.
 
-### Separación de bandas
+Un **Digital-to-Analog Converter (DAC)** recibe valores digitales correspondientes a una secuencia de muestras y genera una señal analógica a partir de ellos.
 
-El procesamiento digital se encarga de generar las señales correspondientes a las distintas bandas del espectro.
+Las muestras representan valores de una forma de onda en determinados instantes. Sin embargo, la salida del DAC no existe solamente en esos instantes: es una señal de tiempo continuo.
 
-Esta operación puede involucrar filtros digitales, cambios de tasa y traslaciones espectrales, según la arquitectura.
+Por ejemplo, un DAC puede mantener el nivel correspondiente a cada muestra hasta la siguiente actualización. Este comportamiento se conoce como **retención de orden cero (Zero-Order Hold, ZOH)**.
 
-La idea es que cada DAC trabaje con una porción del espectro, en lugar de tener que generar toda la señal de banda ancha.
+La señal resultante presenta escalones, pero sigue siendo una señal analógica definida entre los instantes de actualización.
 
-### Traslación en frecuencia mediante mezcladores
+Otras arquitecturas pueden utilizar pulsos de salida diferentes. En todos los casos, la forma temporal de esos pulsos influye en el espectro generado.
 
-Una vez convertida a una señal analógica, una banda puede trasladarse a una región de frecuencias más alta mediante un **mezclador (mixer)** y un oscilador local (LO).
+Además, los filtros de reconstrucción permiten atenuar las imágenes espectrales introducidas por el proceso de conversión.
 
-Por ejemplo, si tenemos una componente de 7 GHz y utilizamos un LO de 18 GHz, la mezcla genera componentes en:
-
-$$
-f_{\mathrm{LO}}+f=25\ \text{GHz}
-$$
-
-$$
-f_{\mathrm{LO}}-f=11\ \text{GHz}
-$$
-
-Por lo tanto, el mezclador no genera únicamente la frecuencia deseada: también puede producir una componente imagen. La arquitectura debe incorporar la selección espectral necesaria para conservar la banda correspondiente.
-
-De esta manera, un DAC puede generar una señal de menor frecuencia que posteriormente se traslada a su ubicación dentro del espectro total.
-
-### Combinación de bandas
-
-Una vez generadas y ubicadas espectralmente, las bandas se combinan para producir una única señal analógica de salida.
-
-En el diagrama del Proyecto Marco aparece un bloque denominado **Multiplexer**, cuya función es reunir las contribuciones analógicas de las diferentes bandas.
-
-Es importante distinguirlo de un multiplexor digital convencional:
-
-- Un multiplexor digital selecciona una entre varias entradas.
-- El combinador de bandas reúne simultáneamente las contribuciones de los distintos caminos.
-
-Para un combinador ideal de dos bandas:
-
-$$
-r(t)=r_0(t)+r_1(t)
-$$
-
-Esto significa que las componentes de ambas bandas están presentes simultáneamente en la señal de salida, aunque ocupen regiones espectrales diferentes.
-
-La salida es una señal continua que contiene la información reconstruida por todos los caminos.
-
----
+Por lo tanto, la respuesta analógica final depende tanto de las muestras digitales como del comportamiento del DAC y de los componentes posteriores.
 
 ## 3. Entrelazado temporal (Time Interleaving)
 
-El entrelazado temporal permite alcanzar una mayor tasa de conversión utilizando varios DACs de menor velocidad, denominados **sub-DACs**.
+El entrelazado temporal permite aumentar la tasa de conversión utilizando varios DACs individuales de menor velocidad, denominados **sub-DACs**.
 
 En lugar de que un único conversor procese todas las muestras, estas se distribuyen entre varios sub-DACs que realizan conversiones en instantes intercalados.
 
-### Ejemplo con ocho sub-DACs
+### Distribución de muestras
 
-Si cada sub-DAC trabaja a 4,5 GS/s y tenemos ocho conversores intercalados, obtenemos una tasa equivalente de:
+En el sistema reducido, cada banda utiliza ocho sub-DACs de 4,5 GS/s.
 
-$$
-F_s=8\times4.5=36\ \text{GS/s}
-$$
+La tasa equivalente por banda es:
 
-La distribución de muestras puede representarse de la siguiente manera:
+```math
+F_{s,\mathrm{banda}}=8\times4.5=36\ \mathrm{GS/s}
+```
 
-| Sub-DAC | Posiciones de muestra |
+Para una secuencia de muestras de una banda, la distribución puede representarse como:
+
+| Sub-DAC | Índices de muestra |
 |---|---|
 | 0 | 0, 8, 16, 24, ... |
 | 1 | 1, 9, 17, 25, ... |
@@ -86,67 +55,162 @@ La distribución de muestras puede representarse de la siguiente manera:
 | ... | ... |
 | 7 | 7, 15, 23, 31, ... |
 
-Cada sub-DAC procesa una de cada ocho muestras de la secuencia de su banda.
+Cada sub-DAC procesa una de cada ocho muestras.
 
-**Esto no significa que solamente un sub-DAC esté físicamente activo en cada instante.** Las conversiones están intercaladas temporalmente, pero las salidas analógicas pueden mantenerse activas y superponerse, dependiendo de la implementación del conversor.
+Esto no significa que un sub-DAC se encienda mientras todos los demás permanecen apagados. Los instantes de conversión están intercalados, pero las contribuciones analógicas pueden mantenerse activas y superponerse dependiendo de la implementación.
 
-La combinación de estas contribuciones permite reconstruir una señal con mayor tasa equivalente.
+### Reconstrucción de la señal de la banda
+
+Los sub-DACs generan contribuciones analógicas que deben combinarse respetando la temporización de las muestras.
+
+De esta manera se obtiene la señal analógica correspondiente a la banda, con una tasa equivalente mayor que la de cada conversor individual.
+
+La forma exacta de combinar esas contribuciones depende de la arquitectura física utilizada.
 
 ### ¿Qué ocurre si los sub-DACs no son idénticos?
 
 Idealmente, todos los sub-DACs deberían presentar el mismo comportamiento, salvo por sus instantes de conversión.
 
-Sin embargo, pueden existir diferencias de ganancia, retardo y respuesta en frecuencia entre ellos.
+Sin embargo, los caminos reales pueden presentar diferencias de:
 
-Como cada sub-DAC procesa determinadas posiciones temporales, estas diferencias introducen errores que pueden repetirse periódicamente en la señal reconstruida.
+- **Ganancia:** amplificación o atenuación.
+- **Retardo y skew:** desplazamientos temporales y diferencias de retardo entre caminos.
+- **Respuesta en frecuencia:** variaciones en la amplitud y fase de las componentes espectrales.
 
-Esta es una de las razones por las que el entrelazado temporal resulta importante para el modelado del canal equivalente.
+Como cada sub-DAC procesa determinadas posiciones temporales, estas diferencias pueden introducir errores periódicos en la señal reconstruida.
 
----
+## 4. Entrelazado en frecuencia (Frequency Interleaving)
 
-## 4. Arquitectura combinada del FI-DAC
+El entrelazado en frecuencia permite generar una señal de mayor ancho de banda distribuyendo su contenido espectral entre distintos caminos de conversión.
 
-El sistema reducido del Proyecto Marco utiliza ambos tipos de entrelazado:
+El procedimiento general consiste en separar digitalmente las bandas, convertirlas a señales analógicas, trasladarlas espectralmente cuando sea necesario y combinarlas en una única salida.
 
-- **Dos bandas** procesadas mediante caminos de conversión diferentes.
-- **Ocho sub-DACs por banda**, cada uno a 4,5 GS/s.
-- **36 GS/s por banda**, obtenidos mediante entrelazado temporal.
-- **72 GS/s de tasa equivalente agregada**, correspondientes a las dos bandas.
-- Un **mezclador con LO de 18 GHz** en el camino de la banda que requiere traslación espectral.
+### Separación digital de las bandas
 
-En términos generales, la arquitectura realiza las siguientes operaciones:
+El procesamiento digital genera las señales que corresponden a las diferentes porciones del espectro.
 
-1. El procesamiento digital genera las señales correspondientes a cada banda.
-2. Cada banda distribuye sus muestras entre los sub-DACs intercalados temporalmente.
-3. Las salidas de los sub-DACs conforman la señal analógica de cada banda.
-4. Los mezcladores y filtros ubican las contribuciones en las regiones espectrales correspondientes.
-5. Las bandas se combinan para generar la señal analógica de salida del FI-DAC.
+Esto puede involucrar filtrado digital, cambios de tasa y traslaciones espectrales, dependiendo de la arquitectura.
 
-El entrelazado temporal permite aumentar la tasa de conversión de cada banda, mientras que el entrelazado en frecuencia permite extender el espectro total generado.
+Cada camino procesa una banda de menor ancho de banda que la señal completa.
 
-Los parámetros del sistema y su relación con el reloj digital se desarrollan en [Sistema reducido](Sistema-reducido).
+Es importante entender que **las bandas se distinguen por su contenido espectral**, no porque se transmitan una después de la otra.
 
----
+### Traslación en frecuencia mediante mezcladores
 
-## 5. Relación con el canal equivalente
+Una banda puede generarse inicialmente a frecuencias menores y luego trasladarse a una región más alta del espectro mediante un **mezclador (mixer)** y un oscilador local (LO).
 
-La utilización de múltiples caminos analógicos introduce diferencias entre sus respuestas que afectan la reconstrucción de la señal.
+Un mezclador ideal basado en multiplicación combina la señal de entrada con una señal sinusoidal de frecuencia conocida.
 
-En el sistema reducido, el patrón de entrelazado utilizado para modelar el canal tiene **16 fases**, asociadas a la periodicidad de los sub-DACs en la grilla equivalente de 72 GS/s.
+Por ejemplo, si la entrada contiene un tono de 7 GHz y el LO opera a 18 GHz, aparecen componentes en:
 
-Esto no significa que los 16 sub-DACs trabajen uno después del otro como una única cadena de conversión. Físicamente existen dos bandas con ocho sub-DACs cada una.
+```math
+f_{\mathrm{LO}}+f=18+7=25\ \mathrm{GHz}
+```
 
-Las 16 fases corresponden a la periodicidad del **modelo equivalente**, que representa el comportamiento combinado del sistema.
+```math
+f_{\mathrm{LO}}-f=18-7=11\ \mathrm{GHz}
+```
 
-Para estudiar estas diferencias se utiliza un modelo SISO periódicamente variante en el tiempo (PTV), con una respuesta FIR asociada a cada fase.
+Por lo tanto, un mezclador no genera únicamente la frecuencia deseada. Es necesario seleccionar espectralmente la componente correspondiente y rechazar las imágenes no deseadas.
 
-El selector de fase que aparece en ese modelo es una representación matemática de la periodicidad, y no debe confundirse con el combinador analógico de bandas.
+Este mecanismo permite que un DAC genere una señal a frecuencias relativamente bajas que posteriormente se desplaza a una región más alta del espectro.
 
-La justificación y formulación matemática del modelo se desarrollan en [Canal equivalente SISO PTV](Canal-equivalente-SISO-PTV).
+### Combinación analógica de las bandas
+
+Una vez convertidas y ubicadas en sus regiones espectrales, las bandas se reúnen mediante un combinador analógico.
+
+En el diagrama del Proyecto Marco, este bloque aparece denominado **Multiplexer**.
+
+Su función debe distinguirse de la de un multiplexor digital convencional:
+
+- Un multiplexor digital selecciona una entrada entre varias.
+- El combinador analógico de bandas reúne simultáneamente las contribuciones de los distintos caminos.
+
+Para comprenderlo, supongamos que:
+
+- La banda baja contiene un tono de 5 GHz.
+- La banda alta contiene un tono de 25 GHz.
+
+Si ambas señales tienen amplitud unitaria, un combinador ideal produciría:
+
+```math
+r(t)=\cos(2\pi\,5\times10^9t)+\cos(2\pi\,25\times10^9t)
+```
+
+La salida es **una única señal analógica de tiempo continuo**, cuya forma de onda resulta de sumar ambas contribuciones.
+
+No aparece primero el tono de 5 GHz y después el de 25 GHz: ambos están presentes simultáneamente.
+
+Si observamos la salida en el dominio temporal, veremos una forma de onda compuesta. Si analizamos su espectro mediante Fourier, encontraremos las dos componentes de frecuencia.
+
+Este es el principio del multiplexado en frecuencia: distintas bandas comparten una misma salida física, manteniendo sus contribuciones en regiones espectrales diferentes.
+
+En una implementación real, el combinador puede incorporar redes de selección espectral, como un diplexor, y presentar pérdidas o respuestas en frecuencia no ideales.
+
+## 5. Arquitectura combinada del sistema de referencia
+
+El sistema reducido del Proyecto Marco combina entrelazado temporal y en frecuencia.
+
+Sus principales características son:
+
+- Dos bandas de frecuencia.
+- Ocho sub-DACs por banda.
+- Cada sub-DAC opera a 4,5 GS/s.
+- Cada banda alcanza una tasa equivalente de 36 GS/s.
+- Una de las bandas utiliza un mezclador con LO de 18 GHz.
+- Las contribuciones de ambas bandas se combinan en una única salida analógica.
+
+En términos generales, el recorrido de la señal es:
+
+1. El procesamiento digital genera las señales correspondientes a las distintas bandas.
+2. Las muestras de cada banda se distribuyen entre sus ocho sub-DACs.
+3. Los sub-DACs generan las contribuciones analógicas de cada banda.
+4. Los mezcladores y filtros realizan las operaciones espectrales necesarias.
+5. El combinador reúne las contribuciones en la señal analógica de salida.
+
+<!-- Insertar aquí el diagrama del FI-DAC del sistema de referencia -->
+
+Las dos técnicas cumplen funciones diferentes:
+
+| Técnica | Qué distribuye | Objetivo |
+|---|---|---|
+| Entrelazado temporal | Instantes de conversión | Aumentar la tasa equivalente por banda. |
+| Entrelazado en frecuencia | Regiones del espectro | Extender el ancho de banda total generado. |
+
+La tasa agregada de 72 GS/s utilizada en la representación equivalente no implica que exista un único DAC físico trabajando a esa frecuencia.
+
+Tampoco debe confundirse la tasa de muestreo con el ancho de banda útil de la señal. Los límites espectrales efectivos dependen del procesamiento de bandas, los filtros y las especificaciones del sistema.
+
+Los parámetros numéricos y las relaciones con el reloj DSP se desarrollan en [Sistema reducido](Sistema-reducido).
+
+## 6. Relación con el modelo del canal
+
+La arquitectura FI-DAC utiliza múltiples caminos analógicos que pueden presentar respuestas diferentes.
+
+Estas diferencias pueden afectar la reconstrucción de la señal y motivan la necesidad de identificar el comportamiento equivalente del sistema.
+
+Para el desarrollo del Channel Estimator se adoptó un modelo **SISO periódicamente variante en el tiempo (PTV)** con 16 fases o kernels.
+
+Es importante distinguir tres mecanismos:
+
+| Elemento | Función | Naturaleza |
+|---|---|---|
+| Sub-DACs entrelazados | Convierten muestras en instantes intercalados. | Arquitectura física |
+| Multiplexer analógico | Combina simultáneamente las contribuciones de las bandas. | Arquitectura física |
+| Selector de fase del modelo PTV | Determina qué respuesta FIR corresponde a cada posición temporal. | Representación matemática |
+
+El selector de fase no es el combinador analógico del FI-DAC.
+
+Los 16 kernels representan respuestas del canal equivalente; no son componentes físicos adicionales ni sirven para aumentar la velocidad de conversión.
+
+La correspondencia precisa entre las señales de las distintas bandas, la referencia digital y las fases del modelo debe considerarse al validar la representación equivalente.
+
+Estos conceptos se desarrollan en [Canal equivalente SISO PTV](Canal-equivalente-SISO-PTV).
 
 ## Ver también
 
 - [Sistema reducido](Sistema-reducido)
-- [Señales y parámetros](Senales-y-parametros)
+- [Señales e interfaces](Senales-e-interfaces)
+- [Generación de señales](Generacion-de-senales)
 - [Canal equivalente SISO PTV](Canal-equivalente-SISO-PTV)
 - [Camino analógico](Camino-analogico)
